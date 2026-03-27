@@ -57,6 +57,8 @@ import com.example.weatherapp.ui.theme.CardSunny
 fun HomeScreen(
     repository: WeatherRepository,
     navController: NavController,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(repository))
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -84,6 +86,10 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text(uiState.weather?.cityName ?: "Погода") },
                 actions = {
+                    IconButton(onClick = onToggleTheme) {
+                        Text(if (isDarkTheme) "☀️" else "🌙")
+                    }
+
                     IconButton(onClick = { navController.navigate("search") }) {
                         Icon(Icons.Default.Search, contentDescription = "Поиск")
                     }

@@ -1,6 +1,5 @@
 package com.example.weatherapp.ui.search
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -37,9 +37,15 @@ import com.example.weatherapp.data.repository.WeatherRepository
 @Composable
 fun SearchScreen(
     repository: WeatherRepository,
-    navController: NavController,
-    viewModel: SearchViewModel = viewModel(factory = SearchViewModelFactory(repository))
+    navController: NavController
 ) {
+    val context = LocalContext.current
+    val storage = SearchHistoryStorage(context)
+
+    val viewModel: SearchViewModel = viewModel(
+        factory = SearchViewModelFactory(repository, storage)
+    )
+
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
@@ -60,13 +66,16 @@ fun SearchScreen(
             onQueryChange = viewModel::onQueryChange,
             isLoading = uiState.isLoading,
             results = uiState.results,
+            history = uiState.history,
             errorMessage = uiState.errorMessage,
             onCityClick = { city ->
+                viewModel.selectCity(city)
                 navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.set("selectedCity", city)
                 navController.popBackStack()
-            }
+            },
+            onClearHistory = viewModel::clearHistory
         )
     }
 }
@@ -78,8 +87,10 @@ private fun SearchScreenContent(
     onQueryChange: (String) -> Unit,
     isLoading: Boolean,
     results: List<String>,
+    history: List<String>,
     errorMessage: String?,
-    onCityClick: (String) -> Unit
+    onCityClick: (String) -> Unit,
+    onClearHistory: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -109,6 +120,34 @@ private fun SearchScreenContent(
 
             errorMessage != null -> {
                 Text(errorMessage)
+            }
+
+            query.isBlank() -> {
+                if (history.isNotEmpty()) {
+                    Text("История поиска")
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(history) { city ->
+                            TextButton(
+                                onClick = { onCityClick(city) },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.textButtonColors()
+                            ) {
+                                Text(city)
+                            }
+                        }
+
+                        item {
+                            TextButton(
+                                onClick = onClearHistory,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Очистить историю")
+                            }
+                        }
+                    }
+                }
             }
 
             else -> {

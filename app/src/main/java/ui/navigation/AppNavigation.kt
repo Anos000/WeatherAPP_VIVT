@@ -10,7 +10,9 @@ import com.example.weatherapp.ui.search.SearchScreen
 
 @Composable
 fun AppNavigation(
-    repository: WeatherRepository
+    repository: WeatherRepository,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit
 ) {
     val navController = rememberNavController()
 
@@ -21,7 +23,9 @@ fun AppNavigation(
         composable("home") {
             HomeScreen(
                 repository = repository,
-                navController = navController
+                navController = navController,
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme
             )
         }
 

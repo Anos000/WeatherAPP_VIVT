@@ -6,6 +6,10 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.weatherapp.data.api.WeatherApi
 import com.example.weatherapp.data.repository.WeatherRepositoryImpl
@@ -31,12 +35,18 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            WeatherAppTheme {
+            var isDarkTheme by rememberSaveable { mutableStateOf(false) }
+
+            WeatherAppTheme(darkTheme = isDarkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation(repository = repository)
+                    AppNavigation(
+                        repository = repository,
+                        isDarkTheme = isDarkTheme,
+                        onToggleTheme = { isDarkTheme = !isDarkTheme }
+                    )
                 }
             }
         }
